@@ -5,10 +5,12 @@ import {
   colors,
   ctx,
   grenadeArt,
+  gunArt,
   monsterArt,
   nukePlantArt,
   rand,
-  state
+  state,
+  swordArt
 } from './state.js';
 
   function drawGrid() {
@@ -32,6 +34,17 @@ import {
     ctx.fillStyle = 'rgba(40,40,34,.08)';
     for (let i = 0; i < width; i += 19) {
       ctx.fillRect(i, ground + 5 + (i % 37), 4, 3);
+    }
+    if (state.arena?.type === 'reactor-catwalk') {
+      const { pitLeft, pitRight } = state.arena;
+      ctx.fillStyle = '#25261f';
+      ctx.fillRect(pitLeft, ground, pitRight - pitLeft, height - ground);
+      ctx.fillStyle = 'rgba(142, 91, 255, .2)';
+      ctx.fillRect(pitLeft, ground, pitRight - pitLeft, 4);
+      ctx.fillStyle = '#6f685e';
+      for (let y = ground + 12; y < height; y += 18) {
+        ctx.fillRect(pitLeft + 5, y, pitRight - pitLeft - 10, 2);
+      }
     }
   }
 
@@ -63,8 +76,6 @@ import {
     const squashX = bite ? 1.08 : 1;
     const squashY = bite ? .9 : 1;
     ctx.scale(squashX, squashY);
-    ctx.fillStyle = colors[m.team];
-    ctx.fillRect(-24, 26, 48, 4);
     if (monsterArt.complete && monsterArt.naturalWidth) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(monsterArt, -25, -34, 50, 65);
@@ -78,7 +89,16 @@ import {
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(grenadeArt, -10, -12, 20, 20);
         }
-      } else if (clubArt.complete && clubArt.naturalWidth) {
+      } else if (m.holding.type === 'sword' && swordArt.complete && swordArt.naturalWidth) {
+        const swing = m.action === 'bite' ? -1.1 * Math.sin(m.actionTime / .24 * Math.PI) : -.25;
+        ctx.rotate(swing);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(swordArt, -5, -42, 30, 44);
+      } else if (m.holding.type === 'gun' && gunArt.complete && gunArt.naturalWidth) {
+        const recoil = m.action === 'bite' ? Math.sin(m.actionTime / .24 * Math.PI) * 4 : 0;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(gunArt, -7 - recoil, -9, 46, 18);
+      } else if (m.holding.type === 'club' && clubArt.complete && clubArt.naturalWidth) {
         const swing = m.action === 'bite' ? -1.1 * Math.sin(m.actionTime / .24 * Math.PI) : -.25;
         ctx.rotate(swing);
         ctx.imageSmoothingEnabled = false;
@@ -92,7 +112,7 @@ import {
     ctx.fillStyle = 'rgba(37,38,31,.28)';
     ctx.fillRect(centerX - healthWidth / 2, m.y - 9, healthWidth, 3);
     ctx.fillStyle = colors[m.team];
-    ctx.fillRect(centerX - healthWidth / 2, m.y - 9, healthWidth * clamp(m.health / 100, 0, 1), 3);
+    ctx.fillRect(centerX - healthWidth / 2, m.y - 9, healthWidth * clamp(m.health / m.maxHealth, 0, 1), 3);
   }
 
   function drawGrenade(g) {
@@ -119,6 +139,30 @@ import {
     if (clubArt.complete && clubArt.naturalWidth) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(clubArt, -club.w / 2, -club.h / 2, club.w, club.h);
+    }
+    ctx.restore();
+  }
+
+  function drawSword(sword) {
+    if (!sword.alive || sword.heldBy) return;
+    ctx.save();
+    ctx.translate(sword.x + sword.w / 2, sword.y + sword.h / 2);
+    ctx.rotate(sword.angle);
+    if (swordArt.complete && swordArt.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(swordArt, -sword.w / 2, -sword.h / 2, sword.w, sword.h);
+    }
+    ctx.restore();
+  }
+
+  function drawGun(gun) {
+    if (!gun.alive || gun.heldBy) return;
+    ctx.save();
+    ctx.translate(gun.x + gun.w / 2, gun.y + gun.h / 2);
+    ctx.rotate(gun.angle);
+    if (gunArt.complete && gunArt.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(gunArt, -gun.w / 2, -gun.h / 2, gun.w, gun.h);
     }
     ctx.restore();
   }
@@ -178,6 +222,28 @@ import {
     }
   }
 
+  function drawSpring(spring) {
+    const compression = spring.compression || 0;
+    const deckY = spring.y + 5 + compression * 8;
+    ctx.fillStyle = '#25261f';
+    ctx.fillRect(spring.x, spring.y + spring.h - 8, spring.w, 8);
+    ctx.strokeStyle = '#6e7b28';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(spring.x + 7, spring.y + spring.h - 8);
+    for (let x = 0, segment = 0; x <= spring.w - 14; x += 8, segment++) {
+      ctx.lineTo(spring.x + 7 + x, deckY + (segment % 2 ? 14 : 7));
+    }
+    ctx.lineTo(spring.x + spring.w - 7, spring.y + spring.h - 8);
+    ctx.stroke();
+    ctx.fillStyle = '#d8ee35';
+    ctx.fillRect(spring.x + 3, deckY, spring.w - 6, 8);
+    ctx.fillStyle = '#8e9d22';
+    ctx.fillRect(spring.x + 8, deckY + 8, spring.w - 16, 3);
+    ctx.fillStyle = '#25261f';
+    ctx.fillRect(spring.x + spring.w / 2 - 8, deckY + 2, 16, 2);
+  }
+
   function drawLadder(ladder) {
     const railWidth = 5;
     ctx.fillStyle = '#8b5a34';
@@ -228,6 +294,25 @@ import {
     ctx.restore();
   }
 
+  function drawGunshot(effect) {
+    const alpha = clamp(effect.life / effect.max, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#fff4a8';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#ffbf32';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(effect.x1, effect.y1);
+    ctx.lineTo(effect.x2, effect.y2);
+    ctx.stroke();
+    ctx.fillStyle = '#fff8cf';
+    ctx.beginPath();
+    ctx.arc(effect.x1, effect.y1, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawParticles() {
     for (const p of state.particles) {
       ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
@@ -239,16 +324,25 @@ import {
 
   function draw() {
     ctx.save();
+    const { camera } = state;
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-camera.x, -camera.y);
     if (state.shake > .2) ctx.translate(rand(-state.shake, state.shake), rand(-state.shake, state.shake));
     drawGrid();
     state.objects.filter(o => o.type === 'ladder').forEach(drawLadder);
     state.objects.filter(o => o.type === 'brick').forEach(drawBrick);
     state.objects.filter(o => o.type === 'spikes').forEach(drawSpikes);
+    state.objects.filter(o => o.type === 'spring').forEach(drawSpring);
     state.objects.filter(o => o.type === 'grenade').forEach(drawGrenade);
     state.objects.filter(o => o.type === 'club').forEach(drawClub);
+    state.objects.filter(o => o.type === 'sword').forEach(drawSword);
+    state.objects.filter(o => o.type === 'gun').forEach(drawGun);
     state.objects.filter(o => o.type === 'nuke-plant').forEach(drawNukePlant);
     state.objects.filter(o => o.type === 'monster').forEach(drawMonster);
-    state.effects.forEach(drawElectricBlast);
+    state.effects.forEach(effect => {
+      if (effect.type === 'gunshot') drawGunshot(effect);
+      else drawElectricBlast(effect);
+    });
     drawParticles();
     if (state.dragging?.type) {
       const o = state.dragging;

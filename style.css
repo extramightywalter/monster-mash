@@ -113,6 +113,26 @@ button:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
   background-position: 6px 13px;
   border-bottom: 9px solid #8a2f2b;
 }
+.spring-icon::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 8px;
+  height: 7px;
+  border-top: 3px solid #6e7b28;
+  background: repeating-linear-gradient(135deg, transparent 0 5px, #6e7b28 5px 8px, transparent 8px 13px);
+}
+.spring-icon::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 11px;
+  height: 8px;
+  background: var(--acid);
+  border: 2px solid var(--ink);
+}
 .ladder-icon::before {
   content: '';
   position: absolute;
@@ -190,11 +210,29 @@ kbd {
 .count b { color: var(--ink); font-size: 12px; }
 .grenade-count i { width: 9px; height: 9px; border-radius: 3px; background: #6f8b37; transform: rotate(30deg); }
 .club-count i { width: 6px; height: 12px; border-radius: 2px; background: #8b5a34; transform: rotate(25deg); }
+.sword-count i { width: 3px; height: 13px; border-radius: 2px; background: #8da0ad; box-shadow: 0 0 0 1px #6f7e87; transform: rotate(25deg); }
+.gun-count i { width: 13px; height: 5px; border-radius: 1px 2px 2px 1px; background: #5d625d; box-shadow: -2px 4px 0 -1px #353932; }
 .nuke-count i { width: 11px; height: 8px; border-radius: 50% 50% 35% 35%; background: #43c7ff; box-shadow: 0 0 5px #168dff; }
 .actions { display: flex; align-items: center; gap: 8px; }
-.icon-button, .primary-button { border: 1px solid var(--ink); cursor: pointer; transition: transform .15s, background .15s; }
+.icon-button, .secondary-button, .primary-button { border: 1px solid var(--ink); cursor: pointer; transition: transform .15s, background .15s; }
 .icon-button { width: 38px; height: 38px; background: #fff; font-weight: 700; }
 .icon-button:disabled { color: #aaa; cursor: default; border-color: var(--line); }
+.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.secondary-button:hover { background: var(--ink); color: white; }
+.secondary-button.running { background: var(--ink); color: white; box-shadow: 0 0 0 2px var(--purple); }
+.auto-icon { color: var(--purple); font-size: 15px; }
+.secondary-button.running .auto-icon { color: var(--orange); font-size: 11px; }
 .primary-button {
   display: flex;
   align-items: center;
@@ -314,6 +352,8 @@ kbd {
   .main-stage { grid-template-rows: 65px 72vh 35px; }
   .topbar { padding: 0 12px; }
   .status-group .top-label { display: none; }
+  .secondary-button { width: 38px; padding: 0; font-size: 0; }
+  .secondary-button .auto-icon { font-size: 16px; }
   .primary-button { min-width: 134px; }
   .arena-footer { justify-content: center; padding: 0 5px; gap: 10px; }
   .empty-state p { font-size: 10px; }

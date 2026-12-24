@@ -1,5 +1,6 @@
 import {
   addObject,
+  autoBtn,
   battleStart,
   burst,
   canvas,
@@ -8,6 +9,7 @@ import {
   clearBtn,
   colors,
   isGridStructure,
+  moveMonstersOutOfBricks,
   pauseBtn,
   resetBattle,
   resize,
@@ -15,6 +17,7 @@ import {
   snapStructurePosition,
   startBtn,
   state,
+  toggleAutoPlay,
   updateUI
 } from './state.js';
 import { draw } from './renderer.js';
@@ -30,7 +33,11 @@ import { update } from './simulation.js';
 
   function canvasPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    const { camera } = state;
+    return {
+      x: (event.clientX - rect.left) / camera.zoom + camera.x,
+      y: (event.clientY - rect.top) / camera.zoom + camera.y
+    };
   }
 
   function hitObject(p) {
@@ -76,6 +83,7 @@ import { update } from './simulation.js';
   canvas.addEventListener('pointerup', event => {
     if (state.dragging) {
       state.dragging = null;
+      moveMonstersOutOfBricks();
       canvas.releasePointerCapture(event.pointerId);
     }
   });
@@ -99,6 +107,7 @@ import { update } from './simulation.js';
     if (state.phase === 'build') battleStart();
     else resetBattle();
   });
+  autoBtn.addEventListener('click', toggleAutoPlay);
   pauseBtn.addEventListener('click', togglePause);
   clearBtn.addEventListener('click', clearArena);
 
@@ -110,8 +119,8 @@ import { update } from './simulation.js';
 
   document.addEventListener('keydown', event => {
     if (event.target.matches('button')) return;
-    if (['m', 'g', 'c', 'n', 'b', 's', 'l'].includes(event.key.toLowerCase())) {
-      const place = { m: 'monster', g: 'grenade', c: 'club', n: 'nuke-plant', b: 'brick', s: 'spikes', l: 'ladder' }[event.key.toLowerCase()];
+    if (['m', 'g', 'c', 'w', 'u', 'n', 'b', 's', 'p', 'l'].includes(event.key.toLowerCase())) {
+      const place = { m: 'monster', g: 'grenade', c: 'club', w: 'sword', u: 'gun', n: 'nuke-plant', b: 'brick', s: 'spikes', p: 'spring', l: 'ladder' }[event.key.toLowerCase()];
       document.querySelector(`[data-place="${place}"]`).click();
     } else if (event.key === ' ') {
       event.preventDefault();
@@ -120,17 +129,23 @@ import { update } from './simulation.js';
     } else if (event.key.toLowerCase() === 'r') {
       resetBattle();
       showToast('Battle reset');
+    } else if (event.key.toLowerCase() === 'a') {
+      toggleAutoPlay();
     }
   });
 
   const tips = [
     'Tip: Drop a grenade near a monster. It will pick it up.',
     'Tip: A monster with a club hits harder and sends rivals flying.',
+    'Tip: Swords hit harder than clubs without the club’s heavy knockback.',
+    'Tip: Guns deal sword damage at range, but need longer to recharge.',
     'Tip: Touch a nuke plant to unleash a huge electric blast.',
     'Tip: Monsters can climb ladders to reach enemies above them.',
     'Tip: Bricks stay put and block monsters; spikes hurt on contact.',
+    'Tip: Spring pads bounce falling monsters and loose items toward the middle of the arena.',
     'Tip: Mix monster types to make the arena unpredictable.',
     'Tip: Right-click a placed object to remove it.',
+    'Tip: Auto play mixes team sizes, weapons, and arenas until you stop it.',
     'Tip: Monsters wobble, bite, and throw on their own.'
   ];
   let tip = 0;

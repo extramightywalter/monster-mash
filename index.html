@@ -45,6 +45,16 @@
               <span><strong>Club</strong><small>Heavy-hitting bonk</small></span>
               <kbd>C</kbd>
             </button>
+            <button class="inventory-card" data-place="sword">
+              <img src="imageas/sword.png" alt="" />
+              <span><strong>Sword</strong><small>Sharper, lighter strikes</small></span>
+              <kbd>W</kbd>
+            </button>
+            <button class="inventory-card" data-place="gun">
+              <img src="imageas/gun.png" alt="" />
+              <span><strong>Gun</strong><small>Sword damage, from a distance</small></span>
+              <kbd>U</kbd>
+            </button>
           </div>
 
           <div class="inventory-group">
@@ -58,6 +68,11 @@
               <i class="structure-icon spikes-icon" aria-hidden="true"></i>
               <span><strong>Spikes</strong><small>Sharp knockback hazard</small></span>
               <kbd>S</kbd>
+            </button>
+            <button class="inventory-card" data-place="spring">
+              <i class="structure-icon spring-icon" aria-hidden="true"></i>
+              <span><strong>Spring Pad</strong><small>Bounces monsters and items skyward</small></span>
+              <kbd>P</kbd>
             </button>
             <button class="inventory-card" data-place="ladder">
               <i class="structure-icon ladder-icon" aria-hidden="true"></i>
@@ -108,10 +123,16 @@
             <span class="count"><i class="team-dot team-two"></i><b id="team2Count">0</b> two</span>
             <span class="count grenade-count"><i></i><b id="grenadeCount">0</b> grenades</span>
             <span class="count club-count"><i></i><b id="clubCount">0</b> clubs</span>
+            <span class="count sword-count"><i></i><b id="swordCount">0</b> swords</span>
+            <span class="count gun-count"><i></i><b id="gunCount">0</b> guns</span>
             <span class="count nuke-count"><i></i><b id="nukePlantCount">0</b> nukes</span>
           </div>
           <div class="actions">
             <button id="pauseBtn" class="icon-button" disabled aria-label="Pause game" title="Pause (Space)">Ⅱ</button>
+            <button id="autoBtn" class="secondary-button" aria-label="Generate and play a random battle matchup" title="Random matchup (A)">
+              <span class="auto-icon" aria-hidden="true">✦</span>
+              Auto play
+            </button>
             <button id="startBtn" class="primary-button">
               <span>Start battle</span><b>→</b>
             </button>
@@ -134,6 +155,7 @@
           <span><i class="mouse-icon"></i> Click to place</span>
           <span><kbd>R</kbd> Reset</span>
           <span><kbd>Space</kbd> Start / pause</span>
+          <span><kbd>A</kbd> Auto play</span>
           <p id="tipText">Tip: Build uneven teams for a more dramatic battle.</p>
         </footer>
       </main>
