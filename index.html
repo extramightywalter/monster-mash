@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#efede4" />
+    <title>Monster Melee</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <header class="brand">
+          <span class="brand-mark">M</span>
+          <div>
+            <h1>Monster<br />Melee</h1>
+            <p>Physics playground</p>
+          </div>
+        </header>
+
+        <section class="placement-panel">
+          <div class="section-heading">
+            <span>01</span>
+            <h2>Place your players</h2>
+          </div>
+
+          <div class="inventory-group">
+            <p class="eyebrow">Entities</p>
+            <button class="inventory-card active" data-place="monster">
+              <img src="imageas/monster.png" alt="" />
+              <span><strong>Monster</strong><small>Clumsy brawler</small></span>
+              <kbd>M</kbd>
+            </button>
+          </div>
+
+          <div class="inventory-group">
+            <p class="eyebrow">Items</p>
+            <button class="inventory-card" data-place="grenade">
+              <img src="imageas/grenade.png" alt="" />
+              <span><strong>Grenade</strong><small>Big little problem</small></span>
+              <kbd>G</kbd>
+            </button>
+            <button class="inventory-card" data-place="club">
+              <img src="imageas/club.png" alt="" />
+              <span><strong>Club</strong><small>Heavy-hitting bonk</small></span>
+              <kbd>C</kbd>
+            </button>
+          </div>
+
+          <div class="inventory-group">
+            <p class="eyebrow">Buildings</p>
+            <button class="inventory-card" data-place="brick">
+              <i class="structure-icon brick-icon" aria-hidden="true"></i>
+              <span><strong>Bricks</strong><small>Solid and stationary</small></span>
+              <kbd>B</kbd>
+            </button>
+            <button class="inventory-card" data-place="spikes">
+              <i class="structure-icon spikes-icon" aria-hidden="true"></i>
+              <span><strong>Spikes</strong><small>Sharp knockback hazard</small></span>
+              <kbd>S</kbd>
+            </button>
+            <button class="inventory-card" data-place="ladder">
+              <i class="structure-icon ladder-icon" aria-hidden="true"></i>
+              <span><strong>Ladders</strong><small>Climb to higher ground</small></span>
+              <kbd>L</kbd>
+            </button>
+            <button class="inventory-card" data-place="nuke-plant">
+              <img src="imageas/nuke plant.png" alt="" />
+              <span><strong>Nuke Plant</strong><small>Touch it. I dare you.</small></span>
+              <kbd>N</kbd>
+            </button>
+          </div>
+        </section>
+
+        <section class="team-panel">
+          <div class="section-heading compact">
+            <span>02</span>
+            <h2>Pick a team</h2>
+          </div>
+          <div class="team-switch" role="group" aria-label="Placement team">
+            <button class="team-choice selected" data-team="1">
+              <i class="team-dot team-one"></i> Team one
+            </button>
+            <button class="team-choice" data-team="2">
+              <i class="team-dot team-two"></i> Team two
+            </button>
+          </div>
+          <p class="hint">Click to place. Right-click or drag an object to move it.</p>
+        </section>
+
+        <footer>
+          <button id="clearBtn" class="text-button">Clear arena</button>
+          <span class="version">v1.0</span>
+        </footer>
+      </aside>
+
+      <main class="main-stage">
+        <header class="topbar">
+          <div class="status-group">
+            <span id="statusLight" class="status-light"></span>
+            <div>
+              <span class="top-label">Arena status</span>
+              <strong id="phaseStatus">Build mode</strong>
+            </div>
+          </div>
+          <div class="counts">
+            <span class="count"><i class="team-dot team-one"></i><b id="team1Count">0</b> one</span>
+            <span class="count"><i class="team-dot team-two"></i><b id="team2Count">0</b> two</span>
+            <span class="count grenade-count"><i></i><b id="grenadeCount">0</b> grenades</span>
+            <span class="count club-count"><i></i><b id="clubCount">0</b> clubs</span>
+            <span class="count nuke-count"><i></i><b id="nukePlantCount">0</b> nukes</span>
+          </div>
+          <div class="actions">
+            <button id="pauseBtn" class="icon-button" disabled aria-label="Pause game" title="Pause (Space)">Ⅱ</button>
+            <button id="startBtn" class="primary-button">
+              <span>Start battle</span><b>→</b>
+            </button>
+          </div>
+        </header>
+
+        <section class="arena-wrap" id="arenaWrap">
+          <canvas id="arena" aria-label="Monster battle arena"></canvas>
+          <div class="arena-label"><span id="arenaMode">Placement arena</span><b>Gravity: On</b></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-reticle">+</div>
+            <h2>Make some mayhem.</h2>
+            <p>Pick a monster or item, then place it anywhere.</p>
+          </div>
+          <div id="announcement" class="announcement" aria-live="polite"></div>
+          <div id="toast" class="toast" aria-live="polite"></div>
+        </section>
+
+        <footer class="arena-footer">
+          <span><i class="mouse-icon"></i> Click to place</span>
+          <span><kbd>R</kbd> Reset</span>
+          <span><kbd>Space</kbd> Start / pause</span>
+          <p id="tipText">Tip: Build uneven teams for a more dramatic battle.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
