@@ -527,6 +527,41 @@ const canvas = document.getElementById('arena');
         ]
       },
       {
+        name: 'Grenadier rush',
+        teams: [
+          [{ weapon: 'grenade', health: 110 }, { health: 85 }, { health: 85 }],
+          [{ weapon: 'grenade', health: 110 }, { health: 85 }, { health: 85 }]
+        ]
+      },
+      {
+        name: 'Old west standoff',
+        teams: [
+          [{ weapon: 'gun', health: 95 }, { health: 105 }],
+          [{ weapon: 'gun', health: 95 }, { health: 105 }]
+        ]
+      },
+      {
+        name: 'Steel and smoke',
+        teams: [
+          [{ weapon: 'sword', health: 105 }, { weapon: 'club', health: 105 }],
+          [{ weapon: 'gun', health: 95 }, { weapon: 'grenade', health: 115 }]
+        ]
+      },
+      {
+        name: 'Armory scramble',
+        teams: [
+          [{ weapon: 'club', health: 100 }, { weapon: 'gun', health: 85 }],
+          [{ weapon: 'sword', health: 100 }, { weapon: 'grenade', health: 85 }]
+        ]
+      },
+      {
+        name: 'Royal rumble',
+        teams: [
+          [{ weapon: 'sword', health: 110 }, { health: 75 }, { health: 75 }, { health: 75 }],
+          [{ weapon: 'club', health: 110 }, { health: 75 }, { health: 75 }, { health: 75 }]
+        ]
+      },
+      {
         name: 'Fair melee',
         teams: [
           [{ health: 100 }, { health: 100 }, { health: 100 }],
@@ -586,7 +621,6 @@ const canvas = document.getElementById('arena');
             const wallX = state.width * anchor;
             const towardCenter = anchor < .5 ? 1 : -1;
             add('ladder', wallX - towardCenter * (GRID_SIZE + 16), state.ground);
-            add('ladder', wallX + towardCenter * (GRID_SIZE * 2 + 16), state.ground);
           }
         }
       },
@@ -599,7 +633,44 @@ const canvas = document.getElementById('arena');
             addBrick(x, 0);
             addBrick(x + direction * GRID_SIZE * 2, 0);
             add('ladder', x - direction * (GRID_SIZE + 16), state.ground);
-            add('ladder', x + direction * (GRID_SIZE * 3 + 16), state.ground);
+          }
+        }
+      },
+      {
+        name: 'Spike alley',
+        build() {
+          for (const anchor of [.25, .75]) {
+            const direction = anchor < .5 ? 1 : -1;
+            const x = state.width * anchor;
+            addBrick(x, 0);
+            addBrick(x + direction * GRID_SIZE * 2, 0);
+            add('ladder', x - direction * (GRID_SIZE + 16), state.ground);
+          }
+          add('spikes', state.width * .5, state.ground);
+        }
+      },
+      {
+        name: 'Spring garden',
+        build() {
+          for (const center of [.2, .5, .8]) {
+            add('spring', state.width * center, state.ground);
+          }
+          addBrick(state.width * .35, 1);
+          addBrick(state.width * .65, 1);
+          add('ladder', state.width * .35 - GRID_SIZE * 1.5, state.ground);
+          add('ladder', state.width * .65 + GRID_SIZE * 1.5, state.ground);
+        }
+      },
+      {
+        name: 'Twin forts',
+        build() {
+          for (const anchor of [.23, .77]) {
+            const x = state.width * anchor;
+            for (let row = 0; row < 3; row++) {
+              addBrick(x, row);
+              addBrick(x + (anchor < .5 ? 1 : -1) * GRID_SIZE * 2, row);
+            }
+            add('ladder', x + (anchor < .5 ? -1 : 1) * (GRID_SIZE + 16), state.ground);
           }
         }
       },
@@ -675,14 +746,15 @@ const canvas = document.getElementById('arena');
     }
 
     const isReactorCatwalk = layout.name === 'Reactor catwalk';
+    const hasBuiltInHazard = ['Spike alley', 'Spring garden'].includes(layout.name);
     const hazardRoll = Math.random();
     const hasNukePlant = isReactorCatwalk || hazardRoll < .15;
     if (!isReactorCatwalk && hasNukePlant) {
       const nukePlant = add('nuke-plant', state.width * .5, state.ground);
       nukePlant.activationDelay = 1.2;
-    } else if (!isReactorCatwalk && hazardRoll < .4) {
+    } else if (!isReactorCatwalk && !hasBuiltInHazard && hazardRoll < .4) {
       add('spikes', state.width * .5, state.ground);
-    } else if (!isReactorCatwalk && hazardRoll < .65) {
+    } else if (!isReactorCatwalk && !hasBuiltInHazard && hazardRoll < .65) {
       add('spring', state.width * .5, state.ground);
       add('spring', state.width * .35, state.ground);
       add('spring', state.width * .65, state.ground);
